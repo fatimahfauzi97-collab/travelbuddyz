@@ -1,10 +1,8 @@
-// Ganti SEMUA baris dalam { } dengan firebaseConfig awak
-// (Firebase console > Project settings > Your apps > Web app).
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE",
-  messagingSenderId: "PASTE",
-  appId: "PASTE"
+  apiKey: "AIzaSyDIcKGpKLGxp1WlsTZKaiI21JQkvii8f5U",
+  authDomain: "travelbuddyz-40778.firebaseapp.com",
+  projectId: "travelbuddyz-40778",
+  storageBucket: "travelbuddyz-40778.firebasestorage.app",
+  messagingSenderId: "1038098207832",
+  appId: "1:1038098207832:web:fc71c1aa37695868db662d"
 };
