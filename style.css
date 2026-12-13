@@ -33,3 +33,69 @@ dialog::backdrop{background:rgba(5,12,30,.7)}
 dialog form{display:flex;flex-direction:column;gap:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #toast{position:fixed;left:14px;right:14px;bottom:80px;margin:auto;max-width:480px;background:#fff;color:#14213D;font-weight:700;border-radius:14px;padding:12px 14px;display:none;z-index:9}
+/* ---- Login ---- */
+.auth{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.auth form{display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:6px 0 10px}
+.brand h1{font-size:30px;font-weight:700}
+.langbar{display:flex;justify-content:flex-end;gap:6px}
+.langbar button{border-radius:22px;font-size:12px;font-weight:600}
+.langbar button[aria-pressed=true]{background:#2F5FC4}
+.pw{display:flex;gap:8px}.pw input{flex:1;min-width:0}.pw button{min-width:64px;color:#A9CBFF}
+/* ---- Hero / Home ---- */
+.glass{background:rgba(20,36,70,.55);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px rgba(5,12,30,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+.banner{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.28);height:200px;background:#14213D;margin:0 -2px}
+.banner.home{height:560px}
+.banner>svg,.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,22,44,.85),rgba(13,22,44,0) 38%,rgba(13,22,44,0) 68%,rgba(22,37,74,.75))}
+.over{position:absolute;left:14px;right:14px}
+.over.top{top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.over.bot{bottom:14px}.over.bot h1{text-shadow:0 2px 12px rgba(5,12,30,.8)}
+.chip{padding:8px 14px;border-radius:14px;font-size:12px;font-weight:700}
+.logo{font:500 15px 'Playfair Display',serif;letter-spacing:4px}
+.copy{top:68px;width:70%}
+.kicker{font-size:10px;font-weight:700;letter-spacing:3px;color:#D5E0F5}
+.copy h1{font-size:34px;font-weight:500;line-height:1.06;margin:6px 0;text-shadow:0 2px 12px rgba(5,12,30,.7)}
+.sub{font-size:12px;line-height:1.5;color:#E6EDFA;text-shadow:0 1px 8px rgba(5,12,30,.8)}
+.go{margin-top:12px;min-height:44px;font-size:13px!important;background:#2F5FC4!important}
+.photo{position:absolute;right:14px;top:66px;min-height:44px;padding:0 12px;border-radius:14px;font-size:11px;font-weight:700;flex-direction:row;align-items:center;color:#fff;cursor:pointer}
+.dests{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.dest{height:56px;min-height:56px;padding:4px;gap:6px;justify-content:flex-start;text-align:left;font-size:12px;font-weight:800;border-radius:18px}
+.dest svg{border-radius:12px;flex-shrink:0}
+.dest span{display:flex;flex-direction:column;min-width:0}.dest small{font-size:10px;font-weight:600;color:#C9D4EA;white-space:nowrap}
+.dest[aria-pressed=true]{border-color:#fff}
+.countdown{flex-direction:row;justify-content:space-between;align-items:center}
+.phase{font-size:11px;font-weight:800;letter-spacing:1px;color:#F6E3B4}
+.big{text-align:center;min-width:76px}.big b{display:block;font-size:28px;font-weight:800}.big span{font-size:11px;font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.q{flex-direction:column;gap:5px;min-height:90px;border:0;background:none;font-size:11px;padding:0}
+.q span{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center}
+.q:disabled{opacity:.45}
+.tripcard{align-items:flex-start;text-align:left;border-radius:20px;height:auto;padding:14px;flex-direction:column;gap:6px;display:flex;background:rgba(255,255,255,.10)}
+.planbar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:2;background:#121E39;padding:8px 12px;display:grid;grid-template-columns:1fr 1.3fr;gap:8px;max-width:520px;margin:auto}
+.planbar .when{padding:4px 12px;border-radius:16px;font-size:11px;color:#C9D4EA;min-height:48px}
+.planbar .when input{border:0;background:transparent;min-height:24px;padding:0;font-size:14px;font-weight:800}
+.planbar .main{min-height:48px;border-radius:16px;font-size:15px}
+.tabs.home3{grid-template-columns:repeat(3,1fr)}
+#app:has(.planbar){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+/* ---- v3 ---- */
+.kinds{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.kinds button{min-height:56px;padding:0;flex-direction:column;gap:2px;font-size:9px;font-weight:700;border-radius:12px;line-height:1.1}
+.kinds button span{font-size:9px}
+.kinds button[aria-pressed=true],.small[aria-pressed=true],.vote[aria-pressed=true],.chipbtn[aria-pressed=true]{background:#2F5FC4;border-color:#fff}
+.costline{font-size:13px;font-weight:700;color:#F6E3B4;margin-top:2px}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;padding:4px 0}
+.bubble{align-self:flex-start;max-width:86%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.26);border-radius:16px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.bubble.mine{align-self:flex-end;background:rgba(95,150,255,.26)}
+.bubble small{color:#A9CBFF;font-weight:700;font-size:11px}
+.vote{justify-content:space-between;width:100%}
+.tiny{min-height:28px;font-size:11px;align-self:flex-end;padding:0}
+.composer{display:flex;gap:8px;position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:#16254A;padding:6px 0}
+.composer input{flex:1}
+.tabs.home5{grid-template-columns:repeat(5,1fr)}
+.tabs.home5 button{font-size:11px}
+.avatar{width:60px;height:60px;border-radius:30px;background:#4A74C9;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex:0 0 60px}
+.scan{align-self:flex-start;background:#2F5FC4;min-height:48px;padding:0 18px;cursor:pointer}
+textarea{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:10px 12px;font:16px 'Plus Jakarta Sans',system-ui,sans-serif}
+dialog{overflow-y:auto}
+.vote{gap:10px}

@@ -47,3 +47,47 @@ export function settle(b) {
   }
   return moves;
 }
+
+// ---- Smart bill ----
+const toNum = s => {
+  if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ''));
+  if (/[.,]\d{1,2}$/.test(s)) return Number(s.replace(/[.,](?=\d{1,2}$)/, '#').replace(/[.,]/g, '').replace('#', '.'));
+  return Number(s.replace(/[.,]/g, ''));
+};
+const SKIP = /total|subtotal|sub total|tax|pajak|ppn|service|svc|cash|tunai|change|kembali|discount|diskon|rounding|tel\b|phone|date|tanggal|kasir|cashier|table|meja|invoice|receipt|bill no|thank|terima kasih|payment|visa|master/i;
+// Teks hasil OCR -> senarai item { name, qty, unit } (unit dalam unit mata wang, bukan sen)
+export function parseReceipt(text) {
+  const out = [];
+  for (let line of String(text).split(/\r?\n/)) {
+    line = line.trim().replace(/\s{2,}/g, ' ');
+    if (!line || SKIP.test(line)) continue;
+    const m = line.match(/^(.*?[A-Za-z].*?)\s+(?:(?:Rp|RM|IDR|MYR|THB|USD|SGD)\.?\s?)?((?:\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2})?)\s*$/);
+    if (!m) continue;
+    let name = m[1].replace(/[.\s…_-]+$/, ''), price = toNum(m[2]), qty = 1;
+    const q = name.match(/^(\d{1,2})\s*[xX]?\s+(.+)/);
+    if (q) { qty = Number(q[1]); name = q[2]; }
+    if (!(price > 0) || name.length < 2) continue;
+    out.push({ name: name.slice(0, 60), qty, unit: qty > 1 ? Math.round(price / qty * 100) / 100 : price });
+  }
+  return out;
+}
+
+// Kiraan bil. Semua nilai dalam "minor unit" (sen) mata wang bil itu.
+export function billCalc(bill, memberIds) {
+  const items = bill.items || [], q = bill.q || {};
+  let sub = 0, left = 0;
+  const food = {};
+  items.forEach((it, i) => {
+    const price = Math.round(it.qty * it.unit);
+    sub += price;
+    const units = memberIds.reduce((a, id) => a + (q[i + '_' + id] || 0), 0);
+    if (!units) { left += price; return; }
+    memberIds.forEach(id => { const c = q[i + '_' + id] || 0; if (c) food[id] = (food[id] || 0) + price * c / units; });
+  });
+  const service = Math.round(sub * (bill.service || 0) / 100);
+  const tax = Math.round((bill.basis === 'foodsvc' ? sub + service : sub) * (bill.tax || 0) / 100);
+  const discount = Math.min(bill.discount || 0, sub);
+  const grand = sub + service + tax - discount;
+  const share = left ? {} : allocate(grand, food);
+  return { sub, service, tax, discount, grand, left, food, share, diff: bill.printed ? bill.printed - grand : null };
+}
