@@ -1,5 +1,5 @@
 // Simpan fail app supaya boleh buka walaupun internet lemah.
-const CACHE = 'tb-v3';
+const CACHE = 'tb-v4';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'money.js', 'scenes.js', 'i18n.js', 'config.js', 'manifest.json', 'icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n))))); self.clients.claim(); });
