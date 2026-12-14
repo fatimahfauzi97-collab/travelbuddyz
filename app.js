@@ -67,7 +67,7 @@ function start() {
   const auth = getAuth(app);
   const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
-  const S = { dest: 0, planDate: today(), view: 'home', user: null, trips: [], tripId: null, tab: 'plan', items: [], expenses: [], bills: [], messages: [], chatView: 'chat', loaded: false, billId: null, billStep: 1, draft: null };
+  const S = { dest: 0, planDate: today(), view: 'home', user: null, trips: [], tripId: null, tab: 'plan', items: [], expenses: [], bills: [], messages: [], files: [], chatView: 'chat', loaded: false, billId: null, billStep: 1, draft: null };
   let stopTrips = null, stopSubs = [], registering = false, authMode = 'login';
 
   const join = new URLSearchParams(location.search).get('join');
@@ -110,15 +110,16 @@ function start() {
 
   function openTrip(id) {
     closeTrip(); S.tripId = id; S.tab = 'plan'; S.chatView = 'chat';
-    for (const name of ['items', 'expenses', 'bills', 'messages']) stopSubs.push(onSnapshot(sub(name), snap => {
+    for (const name of ['items', 'expenses', 'bills', 'messages', 'files']) stopSubs.push(onSnapshot(sub(name), snap => {
       S[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       if (name === 'messages') { if (S.tab === 'chat' && !S.billId) renderChatList(); return; }
+      if (name === 'files') { if (!$sheet.open) render(); return; }
       if (name === 'bills' && S.billId && S.billStep === 1 && S.draft) return; // jangan ganggu taipan
       render();
     }, fail));
     render(); scrollTo(0, 0);
   }
-  function closeTrip() { stopSubs.forEach(f => f()); stopSubs = []; S.tripId = null; S.items = []; S.expenses = []; S.bills = []; S.messages = []; S.billId = null; S.draft = null; }
+  function closeTrip() { stopSubs.forEach(f => f()); stopSubs = []; S.tripId = null; S.items = []; S.expenses = []; S.bills = []; S.messages = []; S.files = []; S.billId = null; S.draft = null; }
 
   // ---------- Login ----------
   function renderAuth(mode = authMode) {
@@ -171,7 +172,7 @@ function start() {
     if (!TABS().some(([k]) => k === S.tab)) S.tab = 'plan';
     const views = { plan: viewPlan, money: viewMoney, owe: viewOwe, group: viewGroup, chat: viewChat };
     $app.innerHTML = `<section class="banner">${SCENES[sceneFor(t.destination + t.name)].replace('xMidYMax', 'xMidYMid')}<div class="shade"></div>
-      <div class="over top"><button class="glass small" data-do="back">${T('back')}</button><span class="glass chip">${esc(t.destination)}</span></div>
+      <div class="over top"><button class="glass small" data-do="back">${T('back')}</button><span class="row" style="gap:6px;flex:0 0 auto">${isSolo() ? '' : `<button class="glass small" data-do="invite">${T('inviteShort')}</button>`}<span class="glass chip">${esc(t.destination)}</span></span></div>
       <div class="over bot"><h1>${esc(t.name)}</h1><div class="mist">${esc(t.start)} → ${esc(t.end)} · ${t.memberIds.length} ${T('people')}</div></div></section>
       ${views[S.tab](t)}
       <nav class="tabs" style="grid-template-columns:repeat(${TABS().length},1fr)">${TABS().map(([k, n]) => `<button data-do="tab" data-id="${k}" aria-current="${S.tab === k}">${n}</button>`).join('')}</nav>`;
@@ -269,6 +270,7 @@ function start() {
       html += `<div class="card"><div class="row" style="justify-content:flex-start;align-items:flex-start"><span class="time">${esc(i.time || '')}</span><div style="flex:1"><b>${ICON[i.kind] || '📍'} ${esc(i.title)}</b><div class="mist">${line}${i.note ? ' · ' + esc(i.note) : ''}</div>${cost}${short > 0 ? `<div class="warn">${T('overlap', short)}</div>` : ''}</div></div>
         <div class="btns"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.title + ' ' + t.destination)}">${T('map')}</a>
         ${safeUrl(i.photos) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(i.photos)}">${T('photos')}</a>` : ''}
+        ${i.checkout ? '' : `<button class="small" data-do="files" data-id="${i.id}">📎 ${S.files.filter(f => f.itemId === i.id).length || ''}</button>`}
         ${i.kind === 'food' && !isSolo() && !i.checkout ? `<button class="small" data-do="billFor" data-id="${i.id}">${T('smartBill')}</button>` : ''}
         ${i.checkout ? '' : `<button class="small" data-do="item" data-id="${i.id}">${T('edit')}</button><button class="small" data-do="delItem" data-id="${i.id}">${T('del')}</button>`}</div></div>`;
       if (!i.checkout) prev = i;
@@ -339,6 +341,49 @@ function start() {
     }
   }
 
+  // ---------- Lampiran ----------
+  async function fileToData(file) {
+    if (file.type.startsWith('image/')) {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      for (const q of [0.8, 0.65, 0.5]) { const d = c.toDataURL('image/jpeg', q); if (d.length < 900000) return { data: d, type: 'image/jpeg' }; }
+      throw new Error('big');
+    }
+    if (file.type === 'application/pdf' && file.size < 650000) {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+      return { data, type: 'application/pdf' };
+    }
+    throw new Error('big');
+  }
+  function filesSheet(itemId) {
+    const item = S.items.find(x => x.id === itemId); if (!item) return;
+    const list = S.files.filter(f => f.itemId === itemId).sort((a, b) => a.ts - b.ts);
+    sheet(`📎 ${item.title}`, `<div id="flist">${list.map(f => `<div class="card" data-fid="${f.id}"><div class="row"><span>${f.type === 'application/pdf' ? '📄' : '🖼️'} ${esc(f.name)}<br><span class="mist">${Math.round(f.size / 1024)} KB · ${esc(nameOf(f.uid))}</span></span></div>
+        <div class="btns"><button type="button" class="small" data-fv="${f.id}">${T('view')}</button><button type="button" class="small" data-fd="${f.id}">${T('del')}</button></div><div class="fprev"></div></div>`).join('') || `<p class="mist">${T('noFiles')}</p>`}</div>
+      <label class="btn scan">${T('upload')}<input type="file" accept="image/*,application/pdf" id="fileIn" hidden></label><span class="mist">${T('fileHint')}</span>`, () => {}, T('ok'));
+    const root = $sheet.querySelector('form');
+    root.querySelector('#fileIn').onchange = async ev => {
+      const file = ev.target.files[0]; if (!file) return;
+      try {
+        toast(T('uploading'));
+        const { data, type } = await fileToData(file), id = randomCode().slice(0, 20);
+        await setDoc(doc(sub('filedata'), id), { data });
+        await setDoc(doc(sub('files'), id), { itemId, name: file.name.slice(0, 60), type, size: Math.round(data.length * 0.75), uid: me(), ts: Date.now() });
+        $sheet.close(); setTimeout(() => filesSheet(itemId), 400);
+      } catch (e) { console.error(e); toast(e.message === 'big' ? T('fileBig') : T('failed') + (e.code || e.message)); }
+    };
+    root.querySelectorAll('[data-fv]').forEach(b => { b.onclick = async () => {
+      const prev = b.closest('.card').querySelector('.fprev');
+      try {
+        const snap = await getDoc(doc(sub('filedata'), b.dataset.fv)), data = snap.data().data;
+        const blobUrl = URL.createObjectURL(await (await fetch(data)).blob());
+        prev.innerHTML = data.startsWith('data:image') ? `<img src="${blobUrl}" alt="" style="width:100%;border-radius:12px;margin-top:8px">` : `<a class="btn" href="${blobUrl}" target="_blank" rel="noopener" style="margin-top:8px">${T('openPdf')}</a>`;
+      } catch (e) { fail(e); }
+    }; });
+    root.querySelectorAll('[data-fd]').forEach(b => { b.onclick = () => { if (confirm(T('confirmDelFile'))) { $sheet.close(); Promise.all([deleteDoc(doc(sub('files'), b.dataset.fd)), deleteDoc(doc(sub('filedata'), b.dataset.fd))]).catch(fail); } }; });
+  }
+
   // ---------- Expenses ----------
   function viewMoney() {
     const list = [...S.expenses].sort((a, b) => b.date.localeCompare(a.date));
@@ -364,7 +409,7 @@ function start() {
   function viewGroup(t) {
     const owner = t.ownerUid === me();
     return `<div class="card"><h2>${T('members')}</h2>${t.memberIds.map(id => `<div class="row"><span>${esc(nameOf(id))}${id === t.ownerUid ? ` (${T('owner')})` : ''}</span>${owner && id !== t.ownerUid ? `<button class="small" data-do="kick" data-id="${esc(id)}">${T('kick')}</button>` : ''}</div>`).join('')}
-      ${isSolo() ? '' : `<button class="main" data-do="invite">${T('invite')}</button><span class="mist">${T('inviteNote')}</span>`}</div>
+      ${isSolo() ? (owner ? `<button class="main" data-do="unsolo">${T('toGroup')}</button>` : '') : `<button class="main" data-do="invite">${T('invite')}</button><span class="mist">${T('inviteNote')}</span>`}</div>
       <div class="card"><h2>${T('backup')}</h2><button data-do="csv">${T('dlCsv')}</button><button data-do="json">${T('dlJson')}</button></div>
       ${owner ? `<button data-do="delTrip">${T('delTrip')}</button>` : `<button data-do="leave">${T('leave')}</button>`}`;
   }
@@ -576,7 +621,9 @@ function start() {
     back: () => { closeTrip(); render(); },
     tab: id => { S.tab = id; render(); scrollTo(0, 0); },
     item: id => itemForm(id),
-    delItem: id => confirm(T('confirmDelAct')) && Promise.all([deleteDoc(doc(sub('items'), id)), deleteDoc(doc(sub('expenses'), 'it_' + id)).catch(() => {})]).catch(fail),
+    delItem: id => confirm(T('confirmDelAct')) && Promise.all([deleteDoc(doc(sub('items'), id)), deleteDoc(doc(sub('expenses'), 'it_' + id)).catch(() => {}), ...S.files.filter(f => f.itemId === id).flatMap(f => [deleteDoc(doc(sub('files'), f.id)), deleteDoc(doc(sub('filedata'), f.id)).catch(() => {})])]).catch(fail),
+    files: id => filesSheet(id),
+    unsolo: () => updateDoc(doc(db, 'trips', S.tripId), { type: 'friends' }).catch(fail),
     expense: expenseForm,
     delExpense: id => confirm(T('confirmDelExp')) && deleteDoc(doc(sub('expenses'), id)).catch(fail),
     paid: n => {
@@ -597,7 +644,7 @@ function start() {
       if (!confirm(T('confirmDelTrip'))) return;
       const id = S.tripId;
       try {
-        for (const name of ['items', 'expenses', 'bills', 'messages']) for (const d of (await getDocs(sub(name))).docs) await deleteDoc(d.ref);
+        for (const name of ['items', 'expenses', 'bills', 'messages', 'files', 'filedata']) for (const d of (await getDocs(sub(name))).docs) await deleteDoc(d.ref);
         closeTrip(); await deleteDoc(doc(db, 'trips', id)); render();
       } catch (e) { fail(e); }
     },
