@@ -3,7 +3,7 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { firebaseConfig } from './config.js';
 import { allocate, balances, settle, parseReceipt, billCalc } from './money.js';
-import { SCENES } from './scenes.js';
+import { SCENES, MASCOT } from './scenes.js';
 import { D } from './i18n.js';
 
 const $app = document.getElementById('app');
@@ -30,12 +30,12 @@ const fail = e => { console.error(e); toast(T('failed') + (e.code || e.message))
 
 // ---------- Hiasan ----------
 const DESTS = [
-  { name: 'Bali', tag: { ms: 'Pantai & kuil', en: 'Temples & tides' }, kicker: { ms: 'BALI MENANTI', en: 'BALI IS NEXT' }, l1: { ms: 'Di mana kuil', en: 'Where temples' }, l2: { ms: 'bertemu ombak', en: 'meet the tide' }, sub: { ms: 'Matahari terbenam di tebing, sawah padi dan hari santai bersama kawan.', en: 'Cliff sunsets, rice terraces and slow days with your buddies.' }, sky: '#7A6C9E', ink: '#2F5C55', shape: 'M0 33l10-12h6v-8l3-4 3 4v8h8l10 12z' },
-  { name: 'Cyclades', tag: { ms: 'Pulau putih', en: 'Island hopping' }, kicker: { ms: 'TEROKA CYCLADES', en: 'EXPLORE THE CYCLADES' }, l1: { ms: 'Hari putih', en: 'Whitewashed' }, l2: { ms: 'tepi laut', en: 'days by the sea' }, sub: { ms: 'Melompat pulau, kubah biru dan teluk yang tenang.', en: 'Island hopping, blue domes and quiet coves.' }, sky: '#5877B5', ink: '#F5F2EC', shape: 'M4 33V22h8v-6a7 7 0 0 1 14 0v4h8v13z' },
-  { name: 'Japan', tag: { ms: 'Gunung & kuil', en: 'Peaks & shrines' }, kicker: { ms: 'TEROKA JEPUN', en: 'EXPLORE JAPAN' }, l1: { ms: 'Puncak sunyi,', en: 'Quiet peaks,' }, l2: { ms: 'malam terang', en: 'bright nights' }, sub: { ms: 'Pemandangan gunung, kuil dan lorong makan lewat malam.', en: 'Mountain views, shrines and late-night food streets.' }, sky: '#8A6C9E', ink: '#F4F1F6', shape: 'M0 33l19-20h8l19 20z' }
+  { name: 'Bali', tag: { ms: 'Pantai & kuil', en: 'Temples & tides' }, kicker: { ms: 'BALI MENANTI', en: 'BALI IS NEXT' }, l1: { ms: 'Di mana kuil', en: 'Where temples' }, l2: { ms: 'bertemu ombak', en: 'meet the tide' }, sub: { ms: 'Matahari terbenam di tebing, sawah padi dan hari santai bersama kawan.', en: 'Cliff sunsets, rice terraces and slow days with your buddies.' }, sky: '#CDEAFB', ink: '#E98B4F', shape: 'M0 33l10-12h6v-8l3-4 3 4v8h8l10 12z' },
+  { name: 'Cyclades', tag: { ms: 'Pulau putih', en: 'Island hopping' }, kicker: { ms: 'TEROKA CYCLADES', en: 'EXPLORE THE CYCLADES' }, l1: { ms: 'Hari putih', en: 'Whitewashed' }, l2: { ms: 'tepi laut', en: 'days by the sea' }, sub: { ms: 'Melompat pulau, kubah biru dan teluk yang tenang.', en: 'Island hopping, blue domes and quiet coves.' }, sky: '#D9ECFA', ink: '#FFFFFF', shape: 'M4 33V22h8v-6a7 7 0 0 1 14 0v4h8v13z' },
+  { name: 'Japan', tag: { ms: 'Gunung & kuil', en: 'Peaks & shrines' }, kicker: { ms: 'TEROKA JEPUN', en: 'EXPLORE JAPAN' }, l1: { ms: 'Puncak sunyi,', en: 'Quiet peaks,' }, l2: { ms: 'malam terang', en: 'bright nights' }, sub: { ms: 'Pemandangan gunung, kuil dan lorong makan lewat malam.', en: 'Mountain views, shrines and late-night food streets.' }, sky: '#F9DCE6', ink: '#8FB4E8', shape: 'M0 33l19-20h8l19 20z' }
 ];
 const sceneFor = text => { const s = String(text || '').toLowerCase(); return /bali|indo|lombok|jawa/.test(s) ? 0 : /jepun|japan|tokyo|kyoto|osaka/.test(s) ? 2 : /greece|yunani|santorini|cyclades|naxos|mykonos/.test(s) ? 1 : [...s].reduce((n, c) => n + c.charCodeAt(0), 0) % 3; };
-const LOGO = '<svg width="72" height="72" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="108" fill="#9CC3FF"/><path d="M42 152C70 176 88 118 112 124s30 36 54 4" fill="none" stroke="#F3E9DC" stroke-width="9" stroke-dasharray="6 18" stroke-linecap="round"/><path d="M110 38c-23 0-39 16-39 37 0 27 39 56 39 56s39-29 39-56c0-21-16-37-39-37z" fill="#C7785C"/><circle cx="110" cy="76" r="14" fill="#F3E9DC"/></svg>';
+const LOGO = MASCOT(92, true);
 const langBar = () => `<div class="langbar"><button type="button" class="small" data-do="lang" data-id="en" aria-pressed="${lang === 'en'}">English</button><button type="button" class="small" data-do="lang" data-id="ms" aria-pressed="${lang === 'ms'}">Bahasa Melayu</button></div>`;
 const KINDS = [['flight', '✈️'], ['hotel', '🏨'], ['food', '🍽️'], ['place', '📍'], ['tour', '🧭']];
 const ICON = { ...Object.fromEntries(KINDS), transport: '🚗' };
@@ -173,7 +173,7 @@ function start() {
     if (!t) { $app.innerHTML = `<p class="center">${T('loading')}</p>`; return; }
     if (!TABS().some(([k]) => k === S.tab)) S.tab = 'dash';
     const views = { dash: viewDash, plan: viewPlan, money: viewMoney, group: viewGroup, chat: viewChat };
-    $app.innerHTML = `<section class="banner">${SCENES[sceneFor(t.destination + t.name)].replace('xMidYMax', 'xMidYMid')}<div class="shade"></div>
+    $app.innerHTML = `<section class="banner">${SCENES[sceneFor(t.destination + t.name)]}<div class="shade"></div>
       <div class="over top"><button class="glass small" data-do="back">${T('back')}</button><span class="row" style="gap:6px;flex:0 0 auto">${isSolo() ? '' : `<button class="glass small" data-do="invite">${T('inviteShort')}</button>`}<span class="glass chip">${esc(t.destination)}</span></span></div>
       <div class="over bot"><h1>${esc(t.name)}</h1><div class="mist">${esc(t.start)} → ${esc(t.end)} · ${t.memberIds.length} ${T('people')}</div></div></section>
       ${S.sub ? `<div class="row"><button class="small" data-do="sub" data-id="">← ${T('dash')}</button><h2>${subTitle()}</h2></div>${subViews[S.sub](t)}` : views[S.tab](t)}
@@ -200,14 +200,14 @@ function start() {
       <div class="over copy"><div class="kicker">${d.kicker[lang]}</div><h1>${d.l1[lang]}<br>${d.l2[lang]}</h1><div class="sub">${d.sub[lang]}</div>
         <button class="main go" data-do="nav" data-id="trips">${T('start')}</button></div>
       <label class="glass photo">${T('myphoto')}<input type="file" accept="image/*" id="photoIn" hidden></label>
-      <div class="dests">${DESTS.map((x, i) => `<button class="glass dest" data-do="dest" data-id="${i}" aria-pressed="${S.dest === i}"><svg width="40" height="44" viewBox="3 0 40 44" aria-hidden="true"><rect width="46" height="44" fill="${x.sky}"/><circle cx="34" cy="12" r="6" fill="#FFD9A0"/><path d="${x.shape}" fill="${x.ink}"/><rect y="33" width="46" height="11" fill="#2A4A78"/></svg><span>${x.name}<small>${x.tag[lang]}</small></span></button>`).join('')}</div></section>
+      <div class="dests">${DESTS.map((x, i) => `<button class="glass dest" data-do="dest" data-id="${i}" aria-pressed="${S.dest === i}"><svg width="40" height="44" viewBox="3 0 40 44" aria-hidden="true"><rect width="46" height="44" fill="${x.sky}"/><circle cx="34" cy="12" r="6" fill="#F8D56B"/><path d="${x.shape}" fill="${x.ink}"/><rect y="33" width="46" height="11" fill="#5BA8E8"/></svg><span>${x.name}<small>${x.tag[lang]}</small></span></button>`).join('')}</div></section>
       <div class="mist center">${T('hi')} ${esc(myName())}</div>
       ${store.get('welcomed') ? '' : welcomeCard()}
       <section class="card countdown"><div><div class="phase">${phase}</div><h2>${esc(title)}</h2><div class="mist">${esc(when)}</div></div><div class="big"><b>${big}</b><span>${unit}</span></div></section>
-      <section class="quick">${quick.map(([k, n, p]) => `<button class="q" ${nt ? '' : 'disabled'} data-do="quick" data-id="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg></span>${n}</button>`).join('')}</section>
+      <section class="quick">${quick.map(([k, n, p]) => `<button class="q" ${nt ? '' : 'disabled'} data-do="quick" data-id="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg></span>${n}</button>`).join('')}</section>
       <h2 id="mytrips">${T('mytrips')}</h2>
-      ${!S.loaded ? `<p class="mist">${T('loading')}</p>` : S.trips.length ? '' : `<div class="card"><p>${T('empty')}</p></div>`}
-      ${S.trips.map(t => `<button class="card tripcard" data-do="open" data-id="${t.id}"><h2>${esc(t.name)}</h2><span class="mist">${esc(t.destination)} · ${esc(t.start)} → ${esc(t.end)} · ${t.memberIds.length} ${T('people')}</span></button>`).join('')}
+      ${!S.loaded ? `<p class="mist">${T('loading')}</p>` : S.trips.length ? '' : `<div class="card empty">${MASCOT(84, true)}<p>${T('empty')}</p></div>`}
+      ${S.trips.map((t, n) => `<button class="card tripcard t${n % 4}" data-do="open" data-id="${t.id}"><h2>${esc(t.name)}</h2><span class="mist">${esc(t.destination)} · ${esc(t.start)} → ${esc(t.end)} · ${t.memberIds.length} ${T('people')}</span></button>`).join('')}
       <div class="planbar"><label class="glass when">${T('when')}<input type="date" id="planDate" value="${S.planDate}"></label><button class="main" data-do="newTrip">${T('plan')}</button></div>
       ${mainNav('home')}`;
     const pi = document.getElementById('photoIn');
@@ -236,7 +236,7 @@ function start() {
       <div class="card"><b>${T('langLbl')}</b>${langBar()}</div>
       <div class="card"><button data-do="changePw">${T('changePw')}</button><button data-do="backupAll">${T('backupAll')}</button></div>
       <div class="card"><b>${T('privacy')}</b><span class="mist">${T('privacyText')}</span></div>
-      <button data-do="logout" style="color:#F6C9A8">${T('signOut')}</button>
+      <button data-do="logout">${T('signOut')}</button>
       ${mainNav('profile')}`;
   }
 
@@ -400,7 +400,7 @@ function start() {
         const cost = i.cost ? `<div class="costline">💰 ${esc(i.currency)} ${Number(i.cost).toLocaleString('en-US')} <span class="mist">· ${T('linkedCost')}</span></div>` : '';
         const nf = S.files.filter(f => f.itemId === i.id).length;
         const mapQ = safeUrl(i.location) || mapsLink(i.title + ' ' + t.destination);
-        body += `<div class="card"><div class="row" style="justify-content:flex-start;align-items:flex-start"><span class="time">${esc(i.time || '')}</span><div style="flex:1"><b>${ICON[i.kind] || '📍'} ${esc(i.title)}</b><div class="mist">${line}${i.note ? ' · ' + esc(i.note) : ''}</div>${cost}${short > 0 ? `<div class="warn">${T('overlap', short)}</div>` : ''}</div>
+        body += `<div class="card k-${i.kind}"><div class="row" style="justify-content:flex-start;align-items:flex-start"><span class="time">${esc(i.time || '')}</span><div style="flex:1"><b>${ICON[i.kind] || '📍'} ${esc(i.title)}</b><div class="mist">${line}${i.note ? ' · ' + esc(i.note) : ''}</div>${cost}${short > 0 ? `<div class="warn">${T('overlap', short)}</div>` : ''}</div>
           ${S.reorder && !i.checkout ? `<div class="mv"><button class="small" data-do="mv" data-id="${i.id}" data-d="-1" aria-label="up">↑</button><button class="small" data-do="mv" data-id="${i.id}" data-d="1" aria-label="down">↓</button></div>` : ''}</div>
           <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${esc(mapQ)}">${T('map')}</a>
           ${safeUrl(i.bookingLink) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(i.bookingLink)}">${T('booking')}</a>` : ''}
@@ -412,7 +412,7 @@ function start() {
         if (!i.checkout) prev = i;
         if (nx && !i.checkout && !nx.checkout) body += legHtml(i, nx);
       });
-      if (!entries.length) body += `<p class="mist center">${T('emptyPlan')}</p>`;
+      if (!entries.length) body += `<div class="center">${MASCOT(80)}<p class="mist">${T('emptyPlan')}</p></div>`;
     }
     return `<div class="row"><b>${T('itin')}</b><span class="mist">${esc(t.name)}</span></div>${dayBar}${itabs}${tools}${head}${body}<button class="main" data-do="item">${T('addAct')}</button>`;
   }
@@ -680,7 +680,7 @@ function start() {
     return `<div class="card"><div class="row"><div><div class="mist">${T('overview')}</div><h2>${esc(t.name)}</h2><span class="mist">${esc(t.destination)} · ${esc(t.start)} → ${esc(t.end)}</span></div><div class="big"><b>${big}</b></div></div>
         <div class="row"><span class="mist">${t.memberIds.length} ${T('people')}</span><span class="mist">${rm(spend)}${budget > 0 ? ' / ' + rm(budget * 100) : ''}</span></div></div>
       ${embassyNote(t)}
-      <div class="grid4">${links.map(([k, n, p]) => `<button class="q" data-do="dashGo" data-id="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg></span>${n}</button>`).join('')}</div>`;
+      <div class="grid4">${links.map(([k, n, p]) => `<button class="q" data-do="dashGo" data-id="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg></span>${n}</button>`).join('')}</div>`;
   }
   const subTitle = () => ({ map: T('map2'), bookings: T('bookings'), services: T('services'), req: T('requirements'), docs: T('docs'), memories: T('memories') })[S.sub];
 

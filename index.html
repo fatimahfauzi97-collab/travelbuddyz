@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Travel Buddyz</title>
-<meta name="theme-color" content="#14213D">
+<meta name="theme-color" content="#F2F3F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Travel Buddyz">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,7 +30,7 @@ setTimeout(async () => {
     try { const r = await fetch(f + '?c=' + Date.now(), { cache: 'no-store' }); if (!r.ok) out.push(f + ' → HILANG (' + r.status + ')'); }
     catch (e) { out.push(f + ' → gagal dimuat'); }
   }
-  el.innerHTML = '<div style="padding:16px;color:#fff;font:15px system-ui"><b>Tak boleh mula</b><br>' + (out.length ? out.join('<br>') + '<br><br>Upload fail yang hilang ke GitHub.' : 'Semua fail ada. Padam data laman di Settings iPhone → Safari → Advanced → Website Data (github.io), lepas tu buka semula.') + '</div>';
+  el.innerHTML = '<div style="padding:16px;color:#1B1F2A;font:15px system-ui"><b>Tak boleh mula</b><br>' + (out.length ? out.join('<br>') + '<br><br>Upload fail yang hilang ke GitHub.' : 'Semua fail ada. Padam data laman di Settings iPhone → Safari → Advanced → Website Data (github.io), lepas tu buka semula.') + '</div>';
 }, 6000);
 </script>
 <script type="module" src="app.js"></script>
